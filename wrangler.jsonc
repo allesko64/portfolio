@@ -6,6 +6,12 @@
 
   // The Astro adapter fills in `main` and the static `assets` binding itself.
 
+  // Cloudflare creates the DNS records + certificates for these on deploy.
+  "routes": [
+    { "pattern": "ayush64.me", "custom_domain": true },
+    { "pattern": "www.ayush64.me", "custom_domain": true }
+  ],
+
   "d1_databases": [
     {
       "binding": "DB",
