@@ -2,12 +2,30 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { reading } from '../../data/reading';
+import { externalWriting } from '../../data/writing';
 
-const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+const localPosts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).map(
+  (p) => ({
+    kind: 'local' as const,
+    title: p.data.title,
+    description: p.data.description,
+    date: p.data.date,
+    href: `/blog/${p.id}`,
+    draft: p.data.draft,
+  }),
 );
 
-const fmt = (d: Date) => d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+const externalPosts = externalWriting.map((w) => ({
+  kind: 'external' as const,
+  title: w.title,
+  description: w.description,
+  date: w.date,
+  href: w.url,
+  draft: false,
+}));
+
+const posts = [...localPosts, ...externalPosts].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
 const host = (u: string) => new URL(u).host.replace(/^www\./, '');
 ---
 
@@ -33,17 +51,21 @@ const host = (u: string) => new URL(u).host.replace(/^www\./, '');
         <ul class="mt-4 divide-y divide-hairline">
           {posts.map((p) => (
             <li>
-              <a href={`/blog/${p.id}`} class="group grid sm:grid-cols-[110px_1fr] gap-x-4 gap-y-1 py-4">
-                <time datetime={p.data.date.toISOString()} class="text-xs text-muted tabular-nums sm:pt-1">
-                  {fmt(p.data.date)}
-                </time>
-                <span>
-                  <span class="block text-text group-hover:text-accent transition-colors duration-150">
-                    {p.data.title}
-                    {p.data.draft && <span class="ml-2 text-xs text-muted">(draft)</span>}
-                  </span>
-                  <span class="block mt-0.5 text-sm text-muted">{p.data.description}</span>
+              <a
+                href={p.href}
+                class="group block py-4"
+                {...(p.kind === 'external' ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                <span class="block text-text group-hover:text-accent transition-colors duration-150">
+                  {p.title}
+                  {p.kind === 'external' && (
+                    <span class="text-muted" aria-hidden="true">&nbsp;↗</span>
+                  )}
+                  {p.draft && <span class="ml-2 text-xs text-muted">(draft)</span>}
                 </span>
+                {p.kind === 'external' && (
+                  <span class="block mt-0.5 text-xs text-muted">{host(p.href)}</span>
+                )}
               </a>
             </li>
           ))}
@@ -71,7 +93,6 @@ const host = (u: string) => new URL(u).host.replace(/^www\./, '');
                 <span class="block mt-0.5 text-xs text-muted">
                   {r.author} · {host(r.url)}
                 </span>
-                {r.why && <span class="block mt-1 text-sm text-muted">{r.why}</span>}
               </a>
             </li>
           ))}

@@ -18,4 +18,20 @@ export interface Reading {
   why?: string;
 }
 
-export const reading: Reading[] = [];
+export const reading: Reading[] = [
+  {
+    title: 'How to fix your entire life in 1 day',
+    author: 'Dan Koe',
+    url: 'https://x.com/thedankoe/status/2010751592346030461',
+  },
+  {
+    title: 'How Discord Stores Trillions of Messages',
+    author: 'Discord Engineering',
+    url: 'https://discord.com/blog/how-discord-stores-trillions-of-messages',
+  },
+  {
+    title: 'Attention Is All You Need',
+    author: 'Vaswani et al.',
+    url: 'https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf',
+  },
+];

@@ -6,6 +6,7 @@ import type { ImageMetadata } from 'astro';
 import alfredPreview from '../assets/previews/alfred.jpg';
 import gitlingoPreview from '../assets/previews/gitlingo.jpg';
 import dossierPreview from '../assets/previews/dossier.jpg';
+import neuroroutePreview from '../assets/previews/neuroroute.jpg';
 import type { DiagramData } from '../components/Diagram.astro';
 
 export interface Project {
@@ -55,6 +56,69 @@ export const projects: Project[] = [
         { from: 'spec', to: 'tasks' },
         { from: 'tasks', to: 'pr' },
         { from: 'pr', to: 'review', accent: true },
+      ],
+    },
+  },
+  {
+    slug: 'neuroroute',
+    name: 'NeuroRoute',
+    kind: 'Intelligent LLM traffic controller',
+    oneLiner: 'Picks the right model for each prompt — cheaper when easy, safer when risky.',
+    built: [
+      'Risk floor: medical, legal, and finance language never under-routes below the large+verifier path, at any budget.',
+      'Explainable YAML decision table; optional epsilon-greedy bandit only adjusts uncertain rules — risk stays above it.',
+      'Locked eval ≈105% of always-large accuracy at ≈81% cost; OpenAI-compatible server and PyPI package (neuroroute).',
+    ],
+    stack: ['FastAPI', 'Next.js', 'LiteLLM', 'pgvector', 'scikit-learn'],
+    live: 'https://neuro.ayushlabs.tech',
+    repo: 'https://github.com/allesko64/neurorouter',
+    preview: neuroroutePreview,
+    diagram: {
+      title: 'A prompt moving through NeuroRoute, from signals to the chosen route',
+      stages: [
+        [{ id: 'prompt', label: 'Prompt', note: 'a request comes in with a compute budget.' }],
+        [
+          {
+            id: 'est',
+            label: 'Estimator',
+            note: 'embeddings + logistic regression score difficulty; patterns flag risk and domain.',
+          },
+        ],
+        [
+          {
+            id: 'plan',
+            label: 'Planner',
+            accent: true,
+            note: 'YAML decision table picks Route 1, 2, or 3; fail-safe routes up, never down.',
+          },
+        ],
+        [
+          { id: 'small', label: 'Small', note: 'easy, low-risk: small model (+ self-consistency).' },
+          { id: 'med', label: 'Medium+RAG', note: 'mid difficulty / knowledge: retrieve, then medium model.' },
+          {
+            id: 'large',
+            label: 'Large+verifier',
+            accent: true,
+            note: 'hard or risk-flagged: large model, then verifier — the risk floor.',
+          },
+        ],
+        [
+          {
+            id: 'why',
+            label: 'Answer · why',
+            note: 'response returns with route, cost, latency, matched rule, and signals.',
+          },
+        ],
+      ],
+      edges: [
+        { from: 'prompt', to: 'est' },
+        { from: 'est', to: 'plan', accent: true },
+        { from: 'plan', to: 'small' },
+        { from: 'plan', to: 'med' },
+        { from: 'plan', to: 'large', accent: true },
+        { from: 'large', to: 'why', accent: true },
+        { from: 'small', to: 'why' },
+        { from: 'med', to: 'why' },
       ],
     },
   },
@@ -133,4 +197,6 @@ export const projects: Project[] = [
   },
 ];
 
-export const featured = projects.filter((p) => p.slug === 'alfred' || p.slug === 'gitlingo');
+export const featured = projects.filter(
+  (p) => p.slug === 'alfred' || p.slug === 'neuroroute' || p.slug === 'gitlingo',
+);
